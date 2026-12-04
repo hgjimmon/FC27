@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="sv" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC27 Spelarlista</title>
+<style>
+  :root {
+    --bg: #0b1210; --panel: #121c18; --panel2: #182520; --line: #243530;
+    --text: #e8f1ed; --muted: #8aa399; --accent: #2fe08a; --gold: #f5c542;
+    --danger: #ff6b6b; --glow: #14392b; --shadow: rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f7f5; --panel: #ffffff; --panel2: #eef3f1; --line: #d5e0db;
+    --text: #14201b; --muted: #5d746b; --accent: #0a9f5c; --gold: #c99a0a;
+    --danger: #d33a3a; --glow: #d5f2e3; --shadow: rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -200px, var(--glow) 0%, var(--bg) 60%) no-repeat, var(--bg);
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 16px 80px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: 1px; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 6px 0 0; color: var(--muted); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; box-shadow: 0 10px 30px var(--shadow); margin-bottom: 16px;
+  }
+  .form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form2 { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  .field label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 11px 13px; font-size: 16px; font-family: inherit;
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,224,138,.2); }
+  .hint { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+
+  button { font-family: inherit; cursor: pointer; }
+  .btn {
+    padding: 9px 14px; font-size: 14px; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 10px; transition: border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #06130d; border-color: var(--accent); font-weight: 600; }
+
+  details.tools summary { cursor: pointer; font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .stat .s { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .filters { display: grid; grid-template-columns: 1fr 120px 130px auto; gap: 10px; margin-bottom: 14px; }
+
+  .row {
+    display: grid; grid-template-columns: 44px 1fr 64px 84px 64px 72px; align-items: center; gap: 10px;
+    padding: 11px 16px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; margin-bottom: 8px; transition: transform .12s, border-color .12s;
+  }
+  .row:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .row.head {
+    background: none; border: none; color: var(--muted); font-size: 12px; text-transform: uppercase;
+    letter-spacing: 1px; padding-top: 0; padding-bottom: 0; user-select: none;
+  }
+  .row.head:hover { transform: none; }
+  .row.head .sort { cursor: pointer; }
+  .row.head .sort:hover, .row.head .sort.on { color: var(--accent); }
+  .rank { font-weight: 700; color: var(--muted); text-align: center; }
+  .top1 .rank { color: var(--gold); }
+  .top1 { border-color: rgba(245,197,66,.5); background: linear-gradient(90deg, rgba(245,197,66,.1), var(--panel)); }
+  .top2 .rank, .top3 .rank { color: var(--accent); }
+  .name { font-weight: 600; font-size: 16px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .rating {
+    justify-self: center; min-width: 44px; text-align: center; padding: 4px 8px; border-radius: 8px;
+    background: var(--panel2); border: 1px solid var(--line); font-weight: 700;
+  }
+  .fb { text-align: right; font-weight: 700; font-size: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .diff { text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .diff.plus { color: var(--accent); }
+  .diff.minus { color: var(--danger); }
+  .acts { display: flex; justify-content: flex-end; gap: 2px; }
+  .ico { border: none; background: none; color: var(--muted); font-size: 15px; border-radius: 8px; padding: 6px 7px; }
+  .ico:hover { color: var(--accent); background: var(--panel2); }
+  .ico.del:hover { color: var(--danger); background: rgba(255,107,107,.12); }
+  .center { text-align: center; } .right { text-align: right; }
+
+  .row.edit { display: block; border-color: var(--accent); }
+  .editgrid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr; gap: 8px; }
+  .editgrid input { padding: 8px 10px; font-size: 15px; }
+  .editbtns { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .editbtns span { font-size: 12px; color: var(--muted); }
+
+  .ny { animation: blinka 2s ease-out; }
+  @keyframes blinka {
+    0%, 40% { background: rgba(47,224,138,.28); border-color: var(--accent); }
+    100% { background: var(--panel); }
+  }
+  .tom { text-align: center; color: var(--muted); padding: 30px 0; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 120px);
+    background: var(--panel); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 10px 14px; display: flex; gap: 14px; align-items: center;
+    box-shadow: 0 10px 30px var(--shadow); transition: transform .25s; z-index: 10;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 640px) {
+    .form, .form2, .filters { grid-template-columns: 1fr 1fr; }
+    .form .field:first-child, .filters input:first-child { grid-column: 1 / -1; }
+    .row { grid-template-columns: 28px 1fr 46px 62px 0 62px; gap: 6px; padding: 10px; }
+    .row .diff, .row.head .diffh { display: none; }
+    .editgrid { grid-template-columns: 1fr 1fr; }
+    .editgrid input:first-child { grid-column: 1 / -1; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    :root { --panel: #fff; --panel2: #fff; --line: #bbb; --text: #000; --muted: #555; --accent: #070; --gold: #070; }
+    .card, .filters, .acts, .stats, #toast, header p, .hint { display: none !important; }
+    .row { break-inside: avoid; box-shadow: none; background: #fff !important; }
+    .row { grid-template-columns: 40px 1fr 64px 84px 64px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>FC27 <span>Spelarlista</span></h1>
+    <p>Sorteras efter FB Rating, sedan Rating, sedan namn</p>
+  </header>
+
+  <div class="card">
+    <div class="form">
+      <div class="field"><label for="namn">Spelare</label><input id="namn" type="text" autocomplete="off" placeholder="Namn"></div>
+      <div class="field"><label for="rating">Rating</label><input id="rating" type="text" inputmode="numeric" autocomplete="off" placeholder="87"></div>
+      <div class="field"><label for="fb">FB Rating</label><input id="fb" type="text" inputmode="decimal" autocomplete="off" placeholder="87,1"></div>
+    </div>
+    <div class="form2">
+      <div class="field"><label for="pos">Position (valfritt)</label><input id="pos" list="poslista" type="text" autocomplete="off" placeholder="ST"></div>
+      <div class="field"><label for="klubb">Liga (valfritt)</label><input id="klubb" type="text" autocomplete="off" placeholder="Barcelona"></div>
+    </div>
+    <datalist id="poslista"></datalist>
+    <p class="hint">Tryck <kbd>Enter</kbd> i varje ruta. Enter i FB Rating lägger till spelaren. Position och klubb fyller du i före dess, eller senare med ✎ på raden.</p>
+  </div>
+
+  <details class="card tools">
+    <summary>Verktyg och säkerhetskopia</summary>
+    <div class="toolbar">
+      <button class="btn" id="expJson">Exportera JSON</button>
+      <button class="btn" id="expCsv">Exportera CSV (Excel)</button>
+      <button class="btn" id="impKnapp">Importera fil</button>
+      <button class="btn" id="bild">Topp 10 som bild</button>
+      <button class="btn" id="skrivut">Skriv ut</button>
+      <button class="btn" id="tema">Ljust läge</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="knappFil">Välj sparfil</button>
+      <button class="btn" id="knappAter">Återanslut sparfil</button>
+    </div>
+    <div class="status" id="status">Listan sparas automatiskt i webbläsaren. Sparfil (Chrome/Edge) sparar dessutom till en fil på datorn.</div>
+    <input type="file" id="impFil" accept=".json,.csv,.txt" hidden>
+  </details>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <input id="sok" type="search" placeholder="Sök spelare, klubb eller position…">
+    <input id="minRating" type="number" placeholder="Min rating" min="0" max="99">
+    <select id="posFilter"></select>
+    <button class="btn" id="rensa">Rensa</button>
+  </div>
+
+  <div class="row head">
+    <div class="center">#</div>
+    <div class="sort" data-key="namn">Spelare <span></span></div>
+    <div class="sort center" data-key="rating">Rating <span></span></div>
+    <div class="sort right" data-key="fb">FB Rating <span></span></div>
+    <div class="sort right diffh" data-key="diff">Diff <span></span></div>
+    <div></div>
+  </div>
+  <div id="lista"></div>
+</div>
+
+<div id="toast"><span id="toastText"></span><button class="btn primary" id="toastKnapp">Ångra</button></div>
+
+<script>
+const startData = [["Lamine Yamal",91,91.8],["Courtois",90,91.3],["Raphinha",88,91.3],["Aitana Bonmati",90,90.1],["Diogo Jota",86,89.6],["Claude-Maurice",87,88.7],["Diaz",89,88.3],["Shaw",91,87.5],["Quaresma",85,87.4],["Brobbey",85,87.3],["Le Fée",86,87.1],["Danjuma",85,87.1],["Joao Neves",88,85.7],["Hector Bellerin",85,85.2],["David Raya",88,84.4],["Ona Batlle",87,84.3],["Eric Garcia",85,84.3],["Van Dijk",88,84],["Bischof",86,83.9],["Pépé",84,83.5],["Hato",85,83.3],["Saliba",88,83.2],["Schertenleib",84,82.9],["Miedema",87,82.5],["Cresswell",85,81.4],["Rodri",90,81.1],["Mapi León",88,80.9],["Pau Cubarsi",86,80.1]];
+
+const STANDARDPOS = ["GK","CB","LB","RB","LWB","RWB","CDM","CM","CAM","LM","RM","LW","RW","CF","ST"];
+const $ = id => document.getElementById(id);
+
+function nyId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function normalisera(p) {
+  return { id: p.id || nyId(), namn: String(p.namn || "").trim(), rating: Number(p.rating),
+           fb: Number(p.fb), pos: String(p.pos || "").trim(), klubb: String(p.klubb || "").trim() };
+}
+function tal(text) { return parseFloat(String(text).replace(",", ".")); }
+function fmt(n) { return n.toFixed(1).replace(".", ","); }
+function diffAv(p) { return Math.round((p.fb - p.rating) * 10) / 10; }
+function jamfor(a, b) { return a.localeCompare(b, "sv", { sensitivity: "base" }); }
+function standard(a, b) { return (b.fb - a.fb) || (b.rating - a.rating) || jamfor(a.namn, b.namn); }
+
+let spelare = startData.map(([namn, rating, fb]) => normalisera({ namn, rating, fb }));
+try {
+  const sparad = localStorage.getItem("fc27");
+  if (sparad) { const a = JSON.parse(sparad); if (Array.isArray(a)) spelare = a.map(normalisera); }
+} catch (e) {}
+
+let sortKey = "fb", sortDir = "desc", editId = null, filHandle = null;
+
+/* ---------- Sparande ---------- */
+function visaStatus(t) { $("status").textContent = t; }
+
+async function skrivFil() {
+  if (!filHandle) return;
+  try {
+    const w = await filHandle.createWritable();
+    await w.write(JSON.stringify(spelare, null, 2));
+    await w.close();
+    visaStatus("Sparat till filen " + filHandle.name);
+  } catch (e) { visaStatus("Kunde inte spara till filen. Klicka på 'Återanslut sparfil'."); }
+}
+function spara() {
+  try { localStorage.setItem("fc27", JSON.stringify(spelare)); } catch (e) {}
+  skrivFil();
+}
+function db() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("fc27db", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function sparaHandtag(h) { try { (await db()).transaction("h", "readwrite").objectStore("h").put(h, "fil"); } catch (e) {} }
+async function hamtaHandtag() {
+  try {
+    const d = await db();
+    return await new Promise(res => {
+      const r = d.transaction("h").objectStore("h").get("fil");
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+$("knappFil").onclick = async () => {
+  if (!window.showSaveFilePicker) return visaStatus("Använd Chrome eller Edge för att spara till fil.");
+  try {
+    filHandle = await window.showSaveFilePicker({ suggestedName: "spelare.json",
+      types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+    await sparaHandtag(filHandle); await skrivFil();
+  } catch (e) {}
+};
+$("knappAter").onclick = async () => {
+  const h = await hamtaHandtag();
+  if (!h) return visaStatus("Ingen sparfil vald än. Klicka på 'Välj sparfil'.");
+  try {
+    if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") return;
+    const text = await (await h.getFile()).text();
+    if (text.trim()) { const a = JSON.parse(text); if (Array.isArray(a)) spelare = a.map(normalisera); }
+    filHandle = h; rita(); spara();
+  } catch (e) { visaStatus("Kunde inte läsa filen."); }
+};
+
+/* ---------- Visning ---------- */
+function synliga() {
+  const q = $("sok").value.trim().toLowerCase();
+  const min = parseFloat($("minRating").value);
+  const pos = $("posFilter").value;
+  const l = spelare.filter(p =>
+    (!q || (p.namn + " " + p.klubb + " " + p.pos).toLowerCase().includes(q)) &&
+    (isNaN(min) || p.rating >= min) && (!pos || p.pos === pos));
+  const d = sortDir === "asc" ? 1 : -1;
+  l.sort((a, b) => {
+    let c = 0;
+    if (sortKey === "namn") c = jamfor(a.namn, b.namn);
+    else if (sortKey === "rating") c = a.rating - b.rating;
+    else if (sortKey === "fb") c = a.fb - b.fb;
+    else if (sortKey === "diff") c = diffAv(a) - diffAv(b);
+    return c * d || standard(a, b);
+  });
+  return l;
+}
+
+function uppdateraPositioner() {
+  const alla = [...new Set(spelare.map(p => p.pos).filter(Boolean))].sort(jamfor);
+  const valt = $("posFilter").value;
+  const sel = $("posFilter");
+  sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Alla pos."; sel.appendChild(o0);
+  alla.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = p; sel.appendChild(o); });
+  sel.value = alla.includes(valt) ? valt : "";
+  const dl = $("poslista"); dl.innerHTML = "";
+  [...new Set([...STANDARDPOS, ...alla])].forEach(p => { const o = document.createElement("option"); o.value = p; dl.appendChild(o); });
+}
+
+function statRuta(k, v, s) {
+  const d = document.createElement("div"); d.className = "stat";
+  const a = document.createElement("div"); a.className = "k"; a.textContent = k;
+  const b = document.createElement("div"); b.className = "v"; b.textContent = v;
+  const c = document.createElement("div"); c.className = "s"; c.textContent = s || " ";
+  d.append(a, b, c); return d;
+}
+function visaStats(l) {
+  const box = $("stats"); box.innerHTML = "";
+  if (!l.length) return;
+  const snitt = f => l.reduce((s, p) => s + f(p), 0) / l.length;
+  const hogst = l.reduce((m, p) => p.fb > m.fb ? p : m);
+  const plus = l.reduce((m, p) => diffAv(p) > diffAv(m) ? p : m);
+  const dp = diffAv(plus);
+  box.append(
+    statRuta("Spelare", l.length, ""),
+    statRuta("Snitt Rating", snitt(p => p.rating).toFixed(1).replace(".", ","), ""),
+    statRuta("Snitt FB", fmt(snitt(p => p.fb)), ""),
+    statRuta("Högst FB", fmt(hogst.fb), hogst.namn),
+    statRuta("Störst plus", (dp > 0 ? "+" : "") + fmt(dp), plus.namn)
+  );
+}
+
+function el(tag, klass, text) {
+  const e = document.createElement(tag);
+  if (klass) e.className = klass;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function inmatning(varde, ph) {
+  const i = document.createElement("input");
+  i.type = "text"; i.value = varde; i.placeholder = ph; i.autocomplete = "off";
+  return i;
+}
+
+function redigeringsrad(p) {
+  const rad = el("div", "row edit");
+  const g = el("div", "editgrid");
+  const iN = inmatning(p.namn, "Namn");
+  const iR = inmatning(String(p.rating), "Rating");
+  const iF = inmatning(fmt(p.fb), "FB");
+  const iP = inmatning(p.pos, "Position"); iP.setAttribute("list", "poslista");
+  const iK = inmatning(p.liga, "Liga");
+  g.append(iN, iR, iF, iP, iK);
+  const spar = () => {
+    const n = iN.value.trim(), r = tal(iR.value), f = tal(iF.value);
+    if (!n) return iN.focus();
+    if (isNaN(r)) return iR.focus();
+    if (isNaN(f)) return iF.focus();
+    p.namn = n; p.rating = r; p.fb = f; p.pos = iP.value.trim(); p.klubb = iK.value.trim();
+    editId = null; spara(); rita(p);
+  };
+  const avbryt = () => { editId = null; rita(); };
+  [iN, iR, iF, iP, iK].forEach(i => i.addEventListener("keydown", e => {
+    if (e.key === "Enter") spar();
+    if (e.key === "Escape") avbryt();
+  }));
+  const knappar = el("div", "editbtns");
+  const bS = el("button", "btn primary", "Spara"); bS.onclick = spar;
+  const bA = el("button", "btn", "Avbryt"); bA.onclick = avbryt;
+  knappar.append(bS, bA, el("span", "", "Enter sparar, Esc avbryter"));
+  rad.append(g, knappar);
+  setTimeout(() => iN.focus(), 0);
+  return rad;
+}
+
+function rita(markera) {
+  uppdateraPositioner();
+  const rang = new Map();
+  [...spelare].sort(standard).forEach((p, i) => rang.set(p.id, i + 1));
+  const l = synliga();
+  visaStats(l);
+
+  document.querySelectorAll(".row.head .sort").forEach(h => {
+    const pa = h.dataset.key === sortKey;
+    h.classList.toggle("on", pa);
+    h.querySelector("span").textContent = pa ? (sortDir === "asc" ? "▲" : "▼") : "";
+  });
+
+  const lista = $("lista");
+  lista.innerHTML = "";
+  let mark = null;
+  l.forEach(p => {
+    if (p.id === editId) { const r = redigeringsrad(p); lista.appendChild(r); if (p === markera) mark = r; return; }
+    const nr = rang.get(p.id);
+    const rad = el("div", "row" + (nr <= 3 ? " top" + nr : "") + (p === markera ? " ny" : ""));
+    const info = el("div");
+    info.appendChild(el("div", "name", p.namn));
+    const sub = [p.pos, p.klubb].filter(Boolean).join(" · ");
+    if (sub) info.appendChild(el("div", "sub", sub));
+    const d = diffAv(p);
+    const dTxt = (d > 0 ? "+" : "") + fmt(d);
+    const acts = el("div", "acts");
+    const bE = el("button", "ico", "✎"); bE.title = "Redigera"; bE.onclick = () => { editId = p.id; rita(); };
+    const bD = el("button", "ico del", "✕"); bD.title = "Ta bort"; bD.onclick = () => taBort(p);
+    acts.append(bE, bD);
+    rad.append(el("div", "rank", nr), info, el("div", "rating", p.rating), el("div", "fb", fmt(p.fb)),
+               el("div", "diff " + (d > 0 ? "plus" : d < 0 ? "minus" : ""), dTxt), acts);
+    lista.appendChild(rad);
+    if (p === markera) mark = rad;
+  });
+  if (!l.length) lista.appendChild(el("div", "tom", spelare.length ? "Inga spelare matchar filtret." : "Listan är tom."));
+  if (mark && !editId) mark.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- Sortera, filtrera ---------- */
+document.querySelectorAll(".row.head .sort").forEach(h => h.onclick = () => {
+  const k = h.dataset.key;
+  if (sortKey === k) sortDir = sortDir === "asc" ? "desc" : "asc";
+  else { sortKey = k; sortDir = k === "namn" ? "asc" : "desc"; }
+  rita();
+});
+["sok", "minRating", "posFilter"].forEach(id => $(id).addEventListener("input", () => rita()));
+$("rensa").onclick = () => { $("sok").value = ""; $("minRating").value = ""; $("posFilter").value = ""; sortKey = "fb"; sortDir = "desc"; rita(); };
+
+/* ---------- Lägg till, ta bort, ångra ---------- */
+const iNamn = $("namn"), iRating = $("rating"), iFb = $("fb"), iPos = $("pos"), iKlubb = $("klubb");
+
+function laggTill() {
+  const n = iNamn.value.trim(), r = tal(iRating.value), f = tal(iFb.value);
+  if (!n) return iNamn.focus();
+  if (isNaN(r)) return iRating.focus();
+  if (isNaN(f)) return iFb.focus();
+  let mal = spelare.find(p => p.namn.toLowerCase() === n.toLowerCase());
+  if (mal) {
+    if (!confirm(`"${mal.namn}" finns redan (Rating ${mal.rating}, FB ${fmt(mal.fb)}).\n\nVill du uppdatera spelaren med de nya värdena?`)) return;
+    mal.rating = r; mal.fb = f;
+    if (iPos.value.trim()) mal.pos = iPos.value.trim();
+    if (iKlubb.value.trim()) mal.klubb = iKlubb.value.trim();
+  } else {
+    mal = normalisera({ namn: n, rating: r, fb: f, pos: iPos.value, klubb: iKlubb.value });
+    spelare.push(mal);
+  }
+  spara();
+  $("sok").value = ""; $("minRating").value = ""; $("posFilter").value = "";
+  rita(mal);
+  iNamn.value = iRating.value = iFb.value = iPos.value = iKlubb.value = "";
+  iNamn.focus({ preventScroll: true });
+}
+iNamn.addEventListener("keydown", e => { if (e.key === "Enter") iRating.focus(); });
+iRating.addEventListener("keydown", e => { if (e.key === "Enter") iFb.focus(); });
+iFb.addEventListener("keydown", e => { if (e.key === "Enter") laggTill(); });
+iPos.addEventListener("keydown", e => { if (e.key === "Enter") iKlubb.focus(); });
+iKlubb.addEventListener("keydown", e => { if (e.key === "Enter") laggTill(); });
+
+let toastTimer = null, toastAtgard = null;
+function toast(text, knapp, atgard) {
+  $("toastText").textContent = text;
+  $("toastKnapp").textContent = knapp;
+  toastAtgard = atgard;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 8000);
+}
+$("toastKnapp").onclick = () => {
+  $("toast").classList.remove("show");
+  if (toastAtgard) toastAtgard();
+  toastAtgard = null;
+};
+function taBort(p) {
+  spelare.splice(spelare.indexOf(p), 1);
+  spara(); rita();
+  toast(p.namn + " borttagen", "Ångra", () => { spelare.push(p); spara(); rita(p); });
+}
+
+/* ---------- Export, import ---------- */
+function ladda(namn, innehall, typ) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([innehall], { type: typ }));
+  a.download = namn; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("expJson").onclick = () => ladda("fc27-spelare.json", JSON.stringify(spelare, null, 2), "application/json");
+$("expCsv").onclick = () => {
+  const q = s => /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const rader = [["Spelare", "Rating", "FB Rating", "Position", "Klubb"].join(";")];
+  [...spelare].sort(standard).forEach(p => rader.push([q(p.namn), p.rating, fmt(p.fb), q(p.pos), q(p.klubb)].join(";")));
+  ladda("fc27-spelare.csv", "﻿" + rader.join("\r\n"), "text/csv;charset=utf-8");
+};
+
+function parsaCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const forsta = text.split(/\r?\n/)[0] || "";
+  const sep = forsta.includes(";") ? ";" : forsta.includes("\t") ? "\t" : ",";
+  const rader = []; let rad = [], cell = "", citat = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (citat) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') citat = false;
+      else cell += c;
+    } else if (c === '"') citat = true;
+    else if (c === sep) { rad.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      rad.push(cell); cell = ""; rader.push(rad); rad = [];
+    } else cell += c;
+  }
+  if (cell || rad.length) { rad.push(cell); rader.push(rad); }
+  return rader.filter(r => r.some(x => x.trim()));
+}
+
+$("impKnapp").onclick = () => $("impFil").click();
+$("impFil").onchange = async e => {
+  const fil = e.target.files[0]; e.target.value = "";
+  if (!fil) return;
+  try {
+    const text = await fil.text();
+    let inkommande;
+    if (text.trim().startsWith("[")) {
+      inkommande = JSON.parse(text).map(x => Array.isArray(x)
+        ? { namn: x[0], rating: x[1], fb: x[2], pos: x[3], klubb: x[4] } : x);
+    } else {
+      let rader = parsaCsv(text);
+      if (rader.length && isNaN(tal(rader[0][1]))) rader = rader.slice(1);
+      inkommande = rader.map(r => ({ namn: r[0], rating: tal(r[1]), fb: tal(r[2]), pos: r[3], klubb: r[4] }));
+    }
+    inkommande = inkommande.map(normalisera).filter(p => p.namn && !isNaN(p.rating) && !isNaN(p.fb));
+    let nya = 0, uppd = 0;
+    inkommande.forEach(p => {
+      const finns = spelare.find(s => s.namn.toLowerCase() === p.namn.toLowerCase());
+      if (finns) { finns.rating = p.rating; finns.fb = p.fb; if (p.pos) finns.pos = p.pos; if (p.klubb) finns.klubb = p.klubb; uppd++; }
+      else { spelare.push(p); nya++; }
+    });
+    spara(); rita();
+    visaStatus(`Importerade ${inkommande.length} spelare (${nya} nya, ${uppd} uppdaterade).`);
+  } catch (err) { visaStatus("Kunde inte läsa filen. Kontrollera att det är en JSON- eller CSV-fil."); }
+};
+
+/* ---------- Bild, utskrift, tema ---------- */
+$("skrivut").onclick = () => window.print();
+$("bild").onclick = () => {
+  const l = [...spelare].sort(standard).slice(0, 10);
+  if (!l.length) return;
+  const W = 800, R = 56, H = 120 + R * l.length + 30, S = 2;
+  const c = document.createElement("canvas"); c.width = W * S; c.height = H * S;
+  const x = c.getContext("2d"); x.scale(S, S);
+  const font = '"Segoe UI", Arial, sans-serif';
+  x.fillStyle = "#0b1210"; x.fillRect(0, 0, W, H);
+  x.textBaseline = "middle"; x.textAlign = "center";
+  x.font = "bold 36px " + font; x.fillStyle = "#e8f1ed"; x.fillText("FC27 ", W / 2 - 78, 52);
+  x.fillStyle = "#2fe08a"; x.fillText("Topp 10", W / 2 + 50, 52);
+  x.font = "13px " + font; x.fillStyle = "#8aa399";
+  x.fillText("SPELARE", 150, 100); x.fillText("RATING", 560, 100); x.fillText("FB RATING", 690, 100);
+  l.forEach((p, i) => {
+    const y = 120 + i * R;
+    x.fillStyle = i === 0 ? "#2a2a14" : "#121c18"; x.strokeStyle = i === 0 ? "#8a7430" : "#243530";
+    x.beginPath(); x.roundRect(30, y, W - 60, R - 8, 12); x.fill(); x.stroke();
+    x.textAlign = "center"; x.font = "bold 18px " + font;
+    x.fillStyle = i === 0 ? "#f5c542" : i < 3 ? "#2fe08a" : "#8aa399"; x.fillText(String(i + 1), 66, y + 24);
+    x.textAlign = "left"; x.font = "bold 20px " + font; x.fillStyle = "#e8f1ed"; x.fillText(p.namn, 100, y + 24);
+    x.textAlign = "center"; x.fillText(String(p.rating), 560, y + 24);
+    x.fillStyle = "#2fe08a"; x.font = "bold 22px " + font; x.fillText(fmt(p.fb), 690, y + 24);
+  });
+  c.toBlob(b => { const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "fc27-topp10.png"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+};
+
+function satTema(t) {
+  document.documentElement.dataset.theme = t;
+  $("tema").textContent = t === "dark" ? "Ljust läge" : "Mörkt läge";
+  try { localStorage.setItem("fc27tema", t); } catch (e) {}
+}
+$("tema").onclick = () => satTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+try { const t = localStorage.getItem("fc27tema"); if (t) satTema(t); } catch (e) {}
+
+rita();
+iNamn.focus();
+</script>
+</body>
+</html>
